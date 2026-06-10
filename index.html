@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Sheets API Integration</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; max-width: 600px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { padding: 10px 15px; background-color: #007BFF; color: white; border: none; cursor: pointer; margin-right: 10px; }
+        button:hover { background-color: #0056b3; }
+        #output { margin-top: 20px; padding: 15px; background: #f4f4f4; border: 1px solid #ddd; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+
+    <h2>End of Module Assessment: Sheet Integration</h2>
+    
+    <div class="form-group">
+        <label for="userName">Name:</label>
+        <input type="text" id="userName" placeholder="Enter your name">
+    </div>
+    <div class="form-group">
+        <label for="userRole">Role / Profile:</label>
+        <input type="text" id="userRole" placeholder="Enter your role">
+    </div>
+
+    <button id="btnPost">Send Data (POST)</button>
+    <button id="btnGet">Retrieve Data (GET)</button>
+
+    <h3>Response Output:</h3>
+    <div id="output">No data requested yet.</div>
+
+    <script>
+        // ⚠️ REPLACE THIS WITH YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL
+        const WEB_APP_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+        const outputDiv = document.getElementById('output');
+
+        // --- 1. POST REQUEST (Send Data) ---
+        document.getElementById('btnPost').addEventListener('click', async () => {
+            const name = document.getElementById('userName').value;
+            const role = document.getElementById('userRole').value;
+
+            if (!name || !role) {
+                outputDiv.innerText = "Error: Please fill out both fields.";
+                return;
+            }
+
+            outputDiv.innerText = "Sending data...";
+
+            try {
+                // Google Apps Script requires standard text/plain or no headers 
+                // sometimes to avoid CORS preflight options issues
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8',
+                    },
+                    body: JSON.stringify({ name: name, role: role })
+                });
+
+                const data = await response.json();
+                outputDiv.innerText = `Success (POST):\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                outputDiv.innerText = `Error sending data: ${error.message}`;
+                console.error(error);
+            }
+        });
+
+        // --- 2. GET REQUEST (Retrieve Data) ---
+        document.getElementById('btnGet').addEventListener('click', async () => {
+            outputDiv.innerText = "Fetching data...";
+
+            try {
+                const response = await fetch(WEB_APP_URL);
+                const data = await response.json();
+                
+                outputDiv.innerText = `Success (GET):\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                outputDiv.innerText = `Error fetching data: ${error.message}`;
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+</html>
